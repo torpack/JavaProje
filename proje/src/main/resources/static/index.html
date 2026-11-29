@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Öğrenci Kayıt</title>
+</head>
+<body>
+<h2>Öğrenci Ekle</h2>
+<input id="ad" placeholder="Ad">
+<input id="soyad" placeholder="Soyad">
+<input id="bolum" placeholder="Bölüm">
+<button onclick="ekle()">Kaydet</button>
+
+<h2>Kayıtlı Öğrenciler</h2>
+<table border="1" id="tablo"></table>
+
+<script>
+    async function listele() {
+        const cevap = await fetch("/api/ogrenciler");
+        const liste = await cevap.json();
+        let satirlar = "<tr><th>Ad</th><th>Soyad</th><th>Bölüm</th></tr>";
+        for (const o of liste) {
+            satirlar += "<tr><td>" + o.ad + "</td><td>" + o.soyad + "</td><td>" + o.bolum + "</td></tr>";
+        }
+        document.getElementById("tablo").innerHTML = satirlar;
+    }
+
+    async function ekle() {
+        await fetch("/api/ogrenciler", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                ad: document.getElementById("ad").value,
+                soyad: document.getElementById("soyad").value,
+                bolum: document.getElementById("bolum").value
+            })
+        });
+        listele();
+    }
+
+    listele();
+</script>
+</body>
+</html>
